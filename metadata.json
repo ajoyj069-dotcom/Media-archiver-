@@ -1,0 +1,6 @@
+{
+  "name": "Media Archiver",
+  "description": "Manage and bulk-download authorized media links and local ZIP/JSON archives to Scoped Storage using Room, WorkManager, and MediaStore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

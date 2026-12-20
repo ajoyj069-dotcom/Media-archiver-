@@ -1,0 +1,111 @@
+<resources>
+    <string name="app_name">Media Archiver</string>
+    <string name="app_tagline">Authorized links &amp; local archives to MediaStore</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Import</string>
+    <string name="nav_select">Select</string>
+    <string name="nav_queue">Queue</string>
+    <string name="nav_library">Library</string>
+
+    <!-- Home / Input -->
+    <string name="home_hero_eyebrow">SCOPED STORAGE VAULT</string>
+    <string name="home_hero_title">Archive media cleanly</string>
+    <string name="home_hero_subtitle">Direct links, public profile feeds, or local ZIP/JSON exports — no broad storage permissions required.</string>
+    <string name="home_mode_direct">Direct link</string>
+    <string name="home_mode_profile">Profile link</string>
+    <string name="home_direct_url_title">Direct Media URL</string>
+    <string name="home_direct_url_hint">Paste an authorized image or video link (https://...)</string>
+    <string name="home_url_placeholder">https://example.org/photo.jpg</string>
+    <string name="home_profile_url_title">Profile Sharing Link</string>
+    <string name="home_profile_url_hint">Public Mastodon/Fediverse profile, RSS/Atom/JSON feed, or creator page</string>
+    <string name="home_profile_url_placeholder">https://mastodon.social/@creator</string>
+    <string name="home_paste_button">Paste</string>
+    <string name="home_add_url_button">Inspect &amp; Add</string>
+    <string name="home_inspect_profile_button">Inspect Profile</string>
+    <string name="home_profile_sources_button">Supported sources</string>
+    <string name="home_profile_sources_title">Authorized Profile Links</string>
+    <string name="home_pick_export_instead">Import ZIP/JSON instead</string>
+    <string name="home_clear_url">Clear URL</string>
+    <string name="home_shared_banner_title">Shared link received</string>
+    <string name="home_archive_section_title">Local Archive Import</string>
+    <string name="home_archive_section_body">Pick a local ZIP archive or JSON manifest via Android Storage Access Framework.</string>
+    <string name="home_import_archive_button">Pick ZIP or JSON</string>
+    <string name="home_format_guide_button">Format guide</string>
+    <string name="home_wifi_only_title">Wi-Fi only downloads</string>
+    <string name="home_wifi_only_subtitle">Require an unmetered network before starting remote transfers</string>
+    <string name="home_notification_hint_title">Background progress alerts</string>
+    <string name="home_notification_hint_body">Allow notifications to track active downloads while the app is closed.</string>
+    <string name="home_allow_notifications">Allow</string>
+    <string name="home_policy_note">Only direct media links, open public profile feeds (Fediverse, RSS/Atom, JSON Feed, OpenGraph), and user-owned exports are supported. No scraping or auth-wall bypass.</string>
+    <string name="home_ready_items_summary">%1$d item(s) staged for selection</string>
+    <string name="home_open_selection">Open Selection</string>
+    <string name="home_format_guide_title">Supported Import Formats</string>
+    <string name="home_format_guide_dismiss">Got it</string>
+
+    <!-- Selection Grid -->
+    <string name="select_title">Selection Grid</string>
+    <string name="select_subtitle">%1$d of %2$d selected</string>
+    <string name="limits_card_title">Single-click download limit</string>
+    <string name="limits_card_subtitle">Cap how many photos and videos queue per Download click (extras stay staged).</string>
+    <string name="limits_unlimited">All</string>
+    <string name="limits_done_button">Done</string>
+    <string name="limits_apply_button">Select up to limit</string>
+    <string name="limits_chip_label">Limit %1$s</string>
+    <string name="filter_all">All</string>
+    <string name="filter_photos">Photos</string>
+    <string name="filter_videos">Videos</string>
+    <string name="action_select_all">Select All</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_download_selected">Download (%1$d)</string>
+    <string name="action_clear_staged">Discard batch</string>
+    <string name="select_empty_title">No staged media yet</string>
+    <string name="select_empty_body">Paste a direct media URL or pick a local ZIP/JSON archive from Import to inspect and select files.</string>
+    <string name="select_go_import">Go to Import</string>
+
+    <!-- Queue Manager -->
+    <string name="queue_title">Download Queue</string>
+    <string name="queue_subtitle">%1$d active · %2$d queued · %3$d failed</string>
+    <string name="queue_status_queued">QUEUED</string>
+    <string name="queue_status_downloading">DOWNLOADING</string>
+    <string name="queue_status_completed">COMPLETED</string>
+    <string name="queue_status_failed">FAILED</string>
+    <string name="queue_status_cancelled">CANCELLED</string>
+    <string name="queue_action_pause">Pause</string>
+    <string name="queue_action_cancel">Cancel</string>
+    <string name="queue_action_retry">Retry</string>
+    <string name="queue_action_remove">Remove</string>
+    <string name="queue_action_pause_all">Pause all</string>
+    <string name="queue_action_retry_failed">Retry failed</string>
+    <string name="queue_action_clear_finished">Clear done</string>
+    <string name="queue_wifi_badge">Wi-Fi only</string>
+    <string name="queue_empty_title">Queue is idle</string>
+    <string name="queue_empty_body">Selected photos, videos, and archive entries will appear here with live progress and retry controls.</string>
+    <string name="queue_attempts">Attempt %1$d</string>
+
+    <!-- Library / History -->
+    <string name="library_title">Saved Library</string>
+    <string name="library_subtitle">%1$d archived to MediaStore</string>
+    <string name="library_action_open">Open in Gallery</string>
+    <string name="library_action_delete">Delete</string>
+    <string name="library_delete_title">Delete archived file?</string>
+    <string name="library_delete_body">This removes \"%1$s\" from history and deletes the saved copy from MediaStore.</string>
+    <string name="library_confirm_delete">Delete</string>
+    <string name="library_cancel">Cancel</string>
+    <string name="library_empty_title">Library is empty</string>
+    <string name="library_empty_body">Completed images are saved to Pictures/Media Archiver and videos to Movies/Media Archiver.</string>
+    <string name="library_open_error">No gallery or viewer app is available for this media item.</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Media Downloads</string>
+    <string name="notification_channel_desc">Shows live progress for active bulk media downloads and archive extractions.</string>
+    <string name="notification_download_title">Archiving %1$s</string>
+    <string name="notification_download_cancel">Cancel</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_hero_banner">Architectural glass frames representing an organized media archive</string>
+    <string name="cd_empty_illustration">Open archival folder ready for photos and videos</string>
+    <string name="cd_media_preview">Preview of %1$s</string>
+    <string name="cd_selected_check">Selected</string>
+    <string name="cd_unselected_circle">Not selected</string>
+</resources>
