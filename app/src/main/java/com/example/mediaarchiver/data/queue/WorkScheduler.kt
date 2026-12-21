@@ -28,7 +28,7 @@ class WorkManagerDownloadScheduler @Inject constructor(
 
     override fun enqueue(downloadId: Long, sourceKind: SourceKind, wifiOnly: Boolean): String {
         val networkType = when {
-            sourceKind == SourceKind.ZIP_ENTRY -> NetworkType.NOT_REQUIRED
+            sourceKind != SourceKind.DIRECT_URL -> NetworkType.NOT_REQUIRED
             wifiOnly -> NetworkType.UNMETERED
             else -> NetworkType.CONNECTED
         }

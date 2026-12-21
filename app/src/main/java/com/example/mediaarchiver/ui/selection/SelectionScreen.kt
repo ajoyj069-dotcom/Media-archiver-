@@ -452,7 +452,11 @@ private fun SelectionMediaCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (item.sourceKind == SourceKind.ZIP_ENTRY) "ZIP" else "URL",
+                        text = when (item.sourceKind) {
+                            SourceKind.ZIP_ENTRY -> "ZIP"
+                            SourceKind.LOCAL_FILE -> "DEVICE"
+                            SourceKind.DIRECT_URL -> "URL"
+                        },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )

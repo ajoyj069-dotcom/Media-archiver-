@@ -80,6 +80,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.mediaarchiver.data.model.MediaType
+import com.example.mediaarchiver.data.source.PythonDownloaderTool
 import com.example.mediaarchiver.ui.components.BatchLimitsCard
 import com.example.mediaarchiver.ui.theme.HeroOverlayDark
 import com.example.mediaarchiver.ui.theme.StatusCompleted
@@ -95,7 +96,6 @@ fun HomeScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-
     var hasNotificationPermission by remember {
         mutableStateOf(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -274,7 +274,7 @@ fun HomeScreen(
                         SegmentedButton(
                             selected = state.inputMode == InputMode.DIRECT_URL,
                             onClick = { viewModel.onInputModeChanged(InputMode.DIRECT_URL) },
-                            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 3),
                             icon = {
                                 SegmentedButtonDefaults.Icon(active = state.inputMode == InputMode.DIRECT_URL) {
                                     Icon(
@@ -291,7 +291,7 @@ fun HomeScreen(
                         SegmentedButton(
                             selected = state.inputMode == InputMode.PROFILE_LINK,
                             onClick = { viewModel.onInputModeChanged(InputMode.PROFILE_LINK) },
-                            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 3),
                             icon = {
                                 SegmentedButtonDefaults.Icon(active = state.inputMode == InputMode.PROFILE_LINK) {
                                     Icon(
@@ -304,6 +304,72 @@ fun HomeScreen(
                             modifier = Modifier.testTag("mode_profile_link_button")
                         ) {
                             Text(text = stringResource(R.string.home_mode_profile))
+                        }
+                        SegmentedButton(
+                            selected = state.inputMode == InputMode.PYTHON_TOOL,
+                            onClick = { viewModel.onInputModeChanged(InputMode.PYTHON_TOOL) },
+                            shape = SegmentedButtonDefaults.itemShape(index = 2, count = 3),
+                            modifier = Modifier.testTag("mode_python_tools_button")
+                        ) {
+                            Text(text = stringResource(R.string.home_mode_python_tools))
+                        }
+                    }
+
+                    if (state.inputMode == InputMode.PYTHON_TOOL) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(
+                                text = stringResource(R.string.home_python_tools_title),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = stringResource(R.string.home_python_tools_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Surface(
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                shape = MaterialTheme.shapes.medium
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.home_python_tools_setup),
+                                    modifier = Modifier.padding(12.dp),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Text(
+                                text = stringResource(R.string.home_python_tools_tool_label),
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                                PythonDownloaderTool.entries.forEachIndexed { index, tool ->
+                                    SegmentedButton(
+                                        selected = state.pythonTool == tool,
+                                        onClick = { viewModel.onPythonToolChanged(tool) },
+                                        shape = SegmentedButtonDefaults.itemShape(
+                                            index = index,
+                                            count = PythonDownloaderTool.entries.size
+                                        ),
+                                        modifier = Modifier.testTag("python_tool_${tool.toolId}_button")
+                                    ) {
+                                        Text(tool.displayName)
+                                    }
+                                }
+                            }
+                            Text(
+                                text = stringResource(
+                                    when (state.pythonTool) {
+                                        PythonDownloaderTool.INSTALOADER ->
+                                            R.string.home_python_tool_instaloader_description
+                                        PythonDownloaderTool.GALLERY_DL ->
+                                            R.string.home_python_tool_gallery_dl_description
+                                        PythonDownloaderTool.YT_DLP ->
+                                            R.string.home_python_tool_yt_dlp_description
+                                    }
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
 
@@ -327,6 +393,8 @@ fun HomeScreen(
                                 text = stringResource(
                                     if (state.inputMode == InputMode.PROFILE_LINK) {
                                         R.string.home_profile_url_title
+                                    } else if (state.inputMode == InputMode.PYTHON_TOOL) {
+                                        R.string.home_python_source_title
                                     } else {
                                         R.string.home_direct_url_title
                                     }
@@ -338,6 +406,8 @@ fun HomeScreen(
                                 text = stringResource(
                                     if (state.inputMode == InputMode.PROFILE_LINK) {
                                         R.string.home_profile_url_hint
+                                    } else if (state.inputMode == InputMode.PYTHON_TOOL) {
+                                        R.string.home_python_source_hint
                                     } else {
                                         R.string.home_direct_url_hint
                                     }
@@ -372,6 +442,8 @@ fun HomeScreen(
                                 text = stringResource(
                                     if (state.inputMode == InputMode.PROFILE_LINK) {
                                         R.string.home_profile_url_placeholder
+                                    } else if (state.inputMode == InputMode.PYTHON_TOOL) {
+                                        R.string.home_python_source_placeholder
                                     } else {
                                         R.string.home_url_placeholder
                                     }
@@ -388,7 +460,9 @@ fun HomeScreen(
                             imeAction = ImeAction.Done
                         ),
                         keyboardActions = KeyboardActions(
-                            onDone = { viewModel.inspectAndStageUrl() }
+                            onDone = {
+                                viewModel.inspectAndStageUrl()
+                            }
                         ),
                         trailingIcon = {
                             if (state.urlInput.isNotEmpty()) {
@@ -424,6 +498,13 @@ fun HomeScreen(
                             color = StatusCompleted
                         )
                     }
+                    if (state.isLoading && state.inputMode == InputMode.PYTHON_TOOL) {
+                        Text(
+                            text = stringResource(R.string.home_python_tools_working),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -446,7 +527,9 @@ fun HomeScreen(
                         }
 
                         Button(
-                            onClick = viewModel::inspectAndStageUrl,
+                            onClick = {
+                                viewModel.inspectAndStageUrl()
+                            },
                             enabled = !state.isLoading && state.urlInput.isNotBlank(),
                             modifier = Modifier
                                 .weight(1f)
@@ -463,6 +546,8 @@ fun HomeScreen(
                                     text = stringResource(
                                         if (state.inputMode == InputMode.PROFILE_LINK) {
                                             R.string.home_inspect_profile_button
+                                        } else if (state.inputMode == InputMode.PYTHON_TOOL) {
+                                            R.string.home_python_tools_submit
                                         } else {
                                             R.string.home_add_url_button
                                         }
@@ -761,6 +846,13 @@ private fun UrlHintRow(
                 text = "Valid link — HEAD probe will detect MIME type when added",
                 style = MaterialTheme.typography.labelMedium,
                 color = StatusQueued
+            )
+        }
+        UrlPreviewHint.ValidRemoteSource -> {
+            Text(
+                text = stringResource(R.string.home_python_link_valid),
+                style = MaterialTheme.typography.labelMedium,
+                color = StatusCompleted
             )
         }
         is UrlPreviewHint.ProfileFediverse -> {

@@ -33,6 +33,8 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.BufferedOutputStream
+import java.io.File
+import java.io.FileInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.util.zip.ZipInputStream
@@ -99,6 +101,7 @@ class MediaDownloadWorker @AssistedInject constructor(
             val streamResult = when (entity.sourceKind) {
                 SourceKind.DIRECT_URL -> streamDirectUrl(entity, pendingTarget, attemptNumber)
                 SourceKind.ZIP_ENTRY -> streamZipEntry(entity, pendingTarget, attemptNumber)
+                SourceKind.LOCAL_FILE -> streamLocalFile(entity, pendingTarget, attemptNumber)
             }
 
             mediaStoreWriter.commit(pendingTarget, streamResult.bytesWritten)
@@ -240,6 +243,41 @@ class MediaDownloadWorker @AssistedInject constructor(
             }
         }
         throw IOException("Entry '$expectedEntry' was not found in the archive.")
+    }
+
+    private suspend fun streamLocalFile(
+        entity: DownloadEntity,
+        target: PendingMediaTarget,
+        attemptNumber: Int
+    ): StreamCompletion {
+        val sourceUri = Uri.parse(entity.sourceUri)
+        if (sourceUri.scheme != "file") {
+            throw IOException("The local media file reference is invalid.")
+        }
+        val sourceFile = File(
+            sourceUri.path ?: throw IOException("The local media file path is missing.")
+        ).canonicalFile
+        val appFiles = applicationContext.filesDir.canonicalFile
+        if (!sourceFile.path.startsWith(appFiles.path + File.separator) || !sourceFile.isFile) {
+            throw IOException("The local media file is no longer available.")
+        }
+
+        val totalBytes = sourceFile.length()
+        val bytesWritten = FileInputStream(sourceFile).use { input ->
+            copyBuffered(
+                inputStream = input,
+                outputStream = target.outputStream,
+                totalBytes = totalBytes,
+                entity = entity,
+                attemptNumber = attemptNumber
+            )
+        }
+        return StreamCompletion(
+            bytesWritten = bytesWritten,
+            totalBytes = totalBytes.takeIf { it > 0L } ?: bytesWritten,
+            uriString = target.uri.toString(),
+            relativePath = target.relativePath
+        )
     }
 
     private suspend fun copyBuffered(

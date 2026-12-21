@@ -15,6 +15,8 @@ import com.example.mediaarchiver.data.source.DirectUrlAdapter
 import com.example.mediaarchiver.data.source.ProfileLinkAdapter
 import com.example.mediaarchiver.data.source.ProfileLinkKind
 import com.example.mediaarchiver.data.source.ProfileLinkParsers
+import com.example.mediaarchiver.data.source.PythonDownloaderClient
+import com.example.mediaarchiver.data.source.PythonDownloaderTool
 import com.example.mediaarchiver.data.source.SourceParseResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -26,18 +28,21 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 enum class InputMode {
     DIRECT_URL,
-    PROFILE_LINK
+    PROFILE_LINK,
+    PYTHON_TOOL
 }
 
 sealed interface UrlPreviewHint {
     data object Idle : UrlPreviewHint
     data class ValidMedia(val mediaType: MediaType, val extension: String) : UrlPreviewHint
     data object ValidHttpUnknownType : UrlPreviewHint
+    data object ValidRemoteSource : UrlPreviewHint
     data class ProfileFediverse(val handle: String) : UrlPreviewHint
     data class ProfileFeed(val host: String) : UrlPreviewHint
     data class ProfilePublicWeb(val host: String) : UrlPreviewHint
@@ -57,7 +62,8 @@ data class HomeUiState(
     val showProfileSourcesGuide: Boolean = false,
     val wifiOnly: Boolean = true,
     val batchLimits: BatchLimits = BatchLimits(),
-    val stagedCount: Int = 0
+    val stagedCount: Int = 0,
+    val pythonTool: PythonDownloaderTool = PythonDownloaderTool.INSTALOADER
 )
 
 sealed interface HomeEvent {
@@ -71,7 +77,8 @@ class HomeViewModel @Inject constructor(
     private val archiveImportAdapter: ArchiveImportAdapter,
     private val stagingRepository: StagingRepository,
     private val preferences: ArchiverPreferences,
-    private val contentResolver: ContentResolver
+    private val contentResolver: ContentResolver,
+    private val pythonDownloaderClient: PythonDownloaderClient
 ) : ViewModel() {
 
     private val localState = MutableStateFlow(HomeUiState())
@@ -105,6 +112,10 @@ class HomeViewModel @Inject constructor(
                 feedbackMessage = null
             )
         }
+    }
+
+    fun onPythonToolChanged(tool: PythonDownloaderTool) {
+        localState.update { it.copy(pythonTool = tool, errorMessage = null) }
     }
 
     fun onUrlChanged(value: String) {
@@ -179,6 +190,8 @@ class HomeViewModel @Inject constructor(
                 it.copy(
                     errorMessage = if (mode == InputMode.PROFILE_LINK) {
                         "Paste a public profile or feed URL first."
+                    } else if (mode == InputMode.PYTHON_TOOL) {
+                        "Paste a supported profile, gallery, or video URL first."
                     } else {
                         "Paste a direct authorized media URL first."
                     }
@@ -192,9 +205,47 @@ class HomeViewModel @Inject constructor(
             val result = when (mode) {
                 InputMode.DIRECT_URL -> directUrlAdapter.parse(input)
                 InputMode.PROFILE_LINK -> profileLinkAdapter.parse(input)
+                InputMode.PYTHON_TOOL -> null
+            }
+
+            if (mode == InputMode.PYTHON_TOOL) {
+                try {
+                    val tool = localState.value.pythonTool
+                    val items = pythonDownloaderClient.downloadItems(
+                        sourceUrl = input,
+                        tool = tool
+                    )
+                    val summary = "${items.size} media item(s) ready from ${tool.displayName}"
+                    stagingRepository.stageItems(
+                        items = items,
+                        sourceSummary = summary,
+                        replaceExisting = false
+                    )
+                    localState.update {
+                        it.copy(
+                            isLoading = false,
+                            urlInput = "",
+                            urlHint = UrlPreviewHint.Idle,
+                            sharedLinkBanner = null,
+                            feedbackMessage = summary
+                        )
+                    }
+                    _events.emit(HomeEvent.NavigateToSelection)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    localState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = error.message ?: "The on-device downloader failed."
+                        )
+                    }
+                }
+                return@launch
             }
 
             when (result) {
+                null -> Unit
                 is SourceParseResult.Success -> {
                     stagingRepository.stageItems(
                         items = result.items,
@@ -270,6 +321,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun autoDetectModeIfClear(raw: String, currentMode: InputMode): InputMode {
+        if (currentMode == InputMode.PYTHON_TOOL) return currentMode
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) return currentMode
         val extracted = MediaClassifier.extractFirstHttpUrl(trimmed) ?: trimmed
@@ -291,6 +343,10 @@ class HomeViewModel @Inject constructor(
         if (trimmed.isEmpty()) return UrlPreviewHint.Idle
         val extracted = MediaClassifier.extractFirstHttpUrl(trimmed) ?: trimmed
         val normalized = MediaClassifier.normalizeHttpUrl(extracted) ?: return UrlPreviewHint.Invalid
+
+        if (mode == InputMode.PYTHON_TOOL) {
+            return UrlPreviewHint.ValidRemoteSource
+        }
 
         if (mode == InputMode.DIRECT_URL) {
             val classified = MediaClassifier.classify(normalized)

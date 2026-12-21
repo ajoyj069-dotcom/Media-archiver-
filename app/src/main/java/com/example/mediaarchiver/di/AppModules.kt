@@ -2,6 +2,7 @@ package com.example.mediaarchiver.di
 
 import android.content.ContentResolver
 import android.content.Context
+import android.util.Log
 import androidx.room.Room
 import androidx.work.WorkManager
 import com.example.BuildConfig
@@ -54,7 +55,13 @@ object AppModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(): OkHttpClient {
-        val logging = HttpLoggingInterceptor().apply {
+        val logging = HttpLoggingInterceptor { message ->
+            val safeMessage = SIGNED_MEDIA_TOKEN_REGEX.replace(message) { match ->
+                "${match.groupValues[1]}[redacted]"
+            }
+            Log.d("OkHttp", safeMessage)
+        }.apply {
+            redactHeader("Authorization")
             level = if (BuildConfig.DEBUG) {
                 HttpLoggingInterceptor.Level.HEADERS
             } else {
@@ -70,6 +77,8 @@ object AppModule {
             .addInterceptor(logging)
             .build()
     }
+
+    private val SIGNED_MEDIA_TOKEN_REGEX = Regex("""([?&]token=)[^&\s]+""", RegexOption.IGNORE_CASE)
 
     @Provides
     @Singleton

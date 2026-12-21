@@ -1,5 +1,6 @@
 [versions]
 agp = "9.1.1"
+chaquopy = "17.2.0"
 coreKtx = "1.18.0"
 junit = "4.13.2"
 junit5 = "5.12.2"
@@ -126,3 +127,4 @@ hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 google-devtools-ksp = { id = "com.google.devtools.ksp", version.ref = "googleDevtoolsKsp" }
 secrets = { id = "com.google.android.libraries.mapsplatform.secrets-gradle-plugin", version.ref = "secretsGradlePlugin" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
+chaquo-python = { id = "com.chaquo.python", version.ref = "chaquopy" }

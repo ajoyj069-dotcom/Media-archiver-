@@ -1,7 +1,9 @@
 package com.example.mediaarchiver
 
 import com.example.mediaarchiver.data.model.MediaClassifier
+import com.example.mediaarchiver.data.model.MediaItem
 import com.example.mediaarchiver.data.model.MediaType
+import com.example.mediaarchiver.data.model.SourceKind
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -101,5 +103,24 @@ class MediaClassifierTest {
             extension = "jpg"
         )
         assertEquals("my_photo_1_.jpg", name)
+    }
+
+    @Test
+    fun `stable source ids deduplicate local downloader results`() {
+        fun item(path: String) = MediaItem(
+            id = "same-file",
+            title = "Same file",
+            fileName = "same.jpg",
+            sourceUri = path,
+            mediaType = MediaType.IMAGE,
+            mimeType = "image/jpeg",
+            sourceKind = SourceKind.LOCAL_FILE,
+            stableSourceId = "instaloader:profile:post-1"
+        )
+
+        assertEquals(
+            item("file:///data/user/0/app/files/python-downloaders/one/same.jpg").dedupKey,
+            item("file:///data/user/0/app/files/python-downloaders/two/same.jpg").dedupKey
+        )
     }
 }

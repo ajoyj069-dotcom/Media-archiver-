@@ -1,0 +1,63 @@
+name: Android test release
+
+on:
+  push:
+    branches:
+      - copilot/android-test-release
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform
+        run: sdkmanager "platforms;android-37"
+
+      - name: Run Python downloader tests
+        run: python3 -m unittest discover -s app/src/test/python -p 'test_*.py'
+
+      - name: Create temporary test signing key
+        shell: bash
+        run: |
+          store_password="$(openssl rand -hex 24)"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/test-upload-key.jks" >> "$GITHUB_ENV"
+          echo "STORE_PASSWORD=$store_password" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$store_password" >> "$GITHUB_ENV"
+          keytool -genkeypair -noprompt \
+            -keystore "$RUNNER_TEMP/test-upload-key.jks" \
+            -storepass "$store_password" \
+            -alias upload \
+            -keypass "$store_password" \
+            -dname "CN=Media Archiver Test Build, O=Media Archiver" \
+            -keyalg RSA -keysize 2048 -validity 3650
+
+      - name: Run Android tests and build APK
+        run: ./gradlew :app:testDebugUnitTest :app:assembleRelease --no-daemon
+
+      - name: Publish test prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="v1.0-test.${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" \
+            app/build/outputs/apk/release/app-release.apk \
+            --target "$GITHUB_SHA" \
+            --title "Media Archiver 1.0 Test Build ${GITHUB_RUN_NUMBER}" \
+            --notes "Sideloadable test build. This APK uses a temporary test signing key; uninstall it before installing a later test build." \
+            --prerelease

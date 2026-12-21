@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Media Archiver</string>
-    <string name="app_tagline">Authorized links &amp; local archives to MediaStore</string>
+    <string name="app_tagline">On-device tools, authorized links &amp; local archives</string>
 
     <!-- Navigation -->
     <string name="nav_home">Import</string>
@@ -11,9 +11,23 @@
     <!-- Home / Input -->
     <string name="home_hero_eyebrow">SCOPED STORAGE VAULT</string>
     <string name="home_hero_title">Archive media cleanly</string>
-    <string name="home_hero_subtitle">Direct links, public profile feeds, or local ZIP/JSON exports — no broad storage permissions required.</string>
+    <string name="home_hero_subtitle">Direct links, public profile feeds, bundled download tools, or local ZIP/JSON exports — no broad storage permissions required.</string>
     <string name="home_mode_direct">Direct link</string>
     <string name="home_mode_profile">Profile link</string>
+    <string name="home_mode_python_tools">Python tools</string>
+    <string name="home_python_tools_title">On-device downloaders</string>
+    <string name="home_python_tools_hint">Choose a bundled tool to fetch public media directly on this phone.</string>
+    <string name="home_python_source_title">Source URL</string>
+    <string name="home_python_source_hint">Submit an Instagram profile, gallery, or supported video URL.</string>
+    <string name="home_python_source_placeholder">https://www.instagram.com/creator/</string>
+    <string name="home_python_tools_setup">Instaloader, gallery-dl, and yt-dlp are included with the app. They run on this device; no server, Docker, sign-in, or extra setup is needed. Only archive content you are authorized to save.</string>
+    <string name="home_python_tools_tool_label">Downloader</string>
+    <string name="home_python_tool_instaloader_description">Public Instagram profile backups with captions, metadata, and incremental updates.</string>
+    <string name="home_python_tool_gallery_dl_description">Bulk galleries and carousels with throttling and duplicate-download tracking.</string>
+    <string name="home_python_tool_yt_dlp_description">Single video and Reels URLs with descriptions and JSON metadata.</string>
+    <string name="home_python_tools_submit">Fetch with tool</string>
+    <string name="home_python_tools_working">Initializing and running the downloader on this phone…</string>
+    <string name="home_python_link_valid">Valid source URL — the selected tool will inspect it</string>
     <string name="home_direct_url_title">Direct Media URL</string>
     <string name="home_direct_url_hint">Paste an authorized image or video link (https://...)</string>
     <string name="home_url_placeholder">https://example.org/photo.jpg</string>
@@ -37,7 +51,7 @@
     <string name="home_notification_hint_title">Background progress alerts</string>
     <string name="home_notification_hint_body">Allow notifications to track active downloads while the app is closed.</string>
     <string name="home_allow_notifications">Allow</string>
-    <string name="home_policy_note">Only direct media links, open public profile feeds (Fediverse, RSS/Atom, JSON Feed, OpenGraph), and user-owned exports are supported. No scraping or auth-wall bypass.</string>
+    <string name="home_policy_note">Use the bundled tools only for public or otherwise authorized content. No auth-wall bypass; use official exports for restricted content.</string>
     <string name="home_ready_items_summary">%1$d item(s) staged for selection</string>
     <string name="home_open_selection">Open Selection</string>
     <string name="home_format_guide_title">Supported Import Formats</string>
@@ -60,7 +74,7 @@
     <string name="action_download_selected">Download (%1$d)</string>
     <string name="action_clear_staged">Discard batch</string>
     <string name="select_empty_title">No staged media yet</string>
-    <string name="select_empty_body">Paste a direct media URL or pick a local ZIP/JSON archive from Import to inspect and select files.</string>
+    <string name="select_empty_body">Paste a direct media URL, use a bundled downloader for supported sites, or pick a local ZIP/JSON archive from Import.</string>
     <string name="select_go_import">Go to Import</string>
 
     <!-- Queue Manager -->
