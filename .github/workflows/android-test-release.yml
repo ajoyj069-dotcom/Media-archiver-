@@ -22,11 +22,10 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android platform
-        run: sdkmanager "platforms;android-37"
+      - name: Accept Android SDK licenses and install platform
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-37"
 
       - name: Run Python downloader tests
         run: python3 -m unittest discover -s app/src/test/python -p 'test_*.py'
