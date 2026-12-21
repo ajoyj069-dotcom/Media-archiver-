@@ -22,6 +22,11 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Set up Python for Chaquopy
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
@@ -37,6 +42,7 @@ jobs:
         shell: bash
         run: |
           store_password="$(openssl rand -hex 24)"
+          echo "::add-mask::$store_password"
           echo "KEYSTORE_PATH=$RUNNER_TEMP/test-upload-key.jks" >> "$GITHUB_ENV"
           echo "STORE_PASSWORD=$store_password" >> "$GITHUB_ENV"
           echo "KEY_PASSWORD=$store_password" >> "$GITHUB_ENV"
